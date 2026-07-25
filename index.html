@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10131d" />
+  <title>Cara ou Coroa — Desafio de 3 Vitórias</title>
+  <style>
+    :root {
+      --bg: #0d1018;
+      --panel: #171b27;
+      --panel-soft: #1d2230;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f6f7fb;
+      --muted: #9da5b7;
+      --accent: #7c6cff;
+      --accent-2: #5c8dff;
+      --gold: #f7c75e;
+      --green: #4fd49a;
+      --red: #ff6b7d;
+      --shadow: 0 20px 55px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1a2030 0, var(--bg) 46%);
+    }
+
+    button { font: inherit; }
+
+    .game-shell {
+      width: min(760px, 100%);
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: rgba(19, 23, 34, 0.96);
+      box-shadow: var(--shadow);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .eyebrow {
+      margin: 0 0 3px;
+      color: var(--gold);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.55rem, 4vw, 2.2rem);
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+
+    .sound-toggle {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      color: var(--text);
+      background: var(--panel-soft);
+      cursor: pointer;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.75fr);
+      gap: 12px;
+    }
+
+    .play-area,
+    .score-panel {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+
+    .play-area {
+      min-height: 380px;
+      padding: 20px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .coin-stage {
+      width: 142px;
+      height: 142px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      perspective: 800px;
+      filter: drop-shadow(0 15px 18px rgba(0, 0, 0, 0.3));
+    }
+
+    .coin {
+      width: 120px;
+      height: 120px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.15s linear;
+    }
+
+    .coin.flipping { animation: flipCoin 1.25s cubic-bezier(.17, .67, .2, 1); }
+    .coin.show-tails { transform: rotateY(180deg); }
+
+    .coin-face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border: 6px solid #eeb33f;
+      border-radius: 50%;
+      backface-visibility: hidden;
+      color: #684000;
+      background: radial-gradient(circle at 34% 28%, #fff5bd, #f3c65b 42%, #c9810d 100%);
+      box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.22), inset 0 -8px 15px rgba(93, 48, 0, 0.3);
+    }
+
+    .coin-face::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px dashed rgba(91, 51, 0, 0.45);
+      border-radius: 50%;
+    }
+
+    .coin-face span {
+      position: relative;
+      font-size: 1.15rem;
+      font-weight: 950;
+    }
+
+    .tails { transform: rotateY(180deg); }
+
+    @keyframes flipCoin {
+      0% { transform: translateY(0) rotateX(0) rotateY(0); }
+      25% { transform: translateY(-72px) rotateX(300deg) rotateY(180deg) scale(1.06); }
+      62% { transform: translateY(-20px) rotateX(900deg) rotateY(720deg); }
+      100% { transform: translateY(0) rotateX(1440deg) rotateY(1260deg); }
+    }
+
+    .status {
+      min-height: 50px;
+      margin-bottom: 14px;
+    }
+
+    .status strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 1.15rem;
+    }
+
+    .status span {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .choice-label {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .choices {
+      width: min(330px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 0 auto 8px;
+    }
+
+    .choice,
+    .flip-button {
+      min-height: 46px;
+      border-radius: 12px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .choice {
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--panel-soft);
+    }
+
+    .choice:hover:not(:disabled) { border-color: rgba(247, 199, 94, 0.55); }
+
+    .choice.selected {
+      color: #201600;
+      border-color: transparent;
+      background: linear-gradient(135deg, #ffe08b, var(--gold));
+    }
+
+    .flip-button {
+      width: min(330px, 100%);
+      border: 0;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 25px rgba(92, 108, 255, 0.22);
+    }
+
+    .choice:hover:not(:disabled),
+    .flip-button:hover:not(:disabled) { transform: translateY(-1px); }
+
+    .flip-button:disabled,
+    .choice:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .score-panel {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .streak-track {
+      display: grid;
+      gap: 7px;
+    }
+
+    .streak-step {
+      min-height: 48px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      color: var(--muted);
+      background: var(--panel-soft);
+      transition: 0.2s ease;
+    }
+
+    .streak-step b {
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .streak-step span { font-size: 0.72rem; }
+
+    .streak-step.active {
+      color: #dfffee;
+      border-color: rgba(79, 212, 154, 0.55);
+      background: rgba(79, 212, 154, 0.13);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .stat {
+      padding: 9px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--panel-soft);
+    }
+
+    .stat span {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--muted);
+      font-size: 0.68rem;
+    }
+
+    .stat strong { font-size: 1rem; }
+
+    .rules {
+      margin-top: auto;
+      padding: 10px;
+      border: 1px solid rgba(247, 199, 94, 0.18);
+      border-radius: 11px;
+      color: var(--muted);
+      background: rgba(247, 199, 94, 0.06);
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+
+    .rules strong { color: var(--gold); }
+
+    .video-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(4, 6, 11, 0.88);
+      backdrop-filter: blur(8px);
+    }
+
+    .video-modal.visible { display: grid; animation: fadeIn 0.2s ease; }
+
+    .video-card {
+      width: min(650px, 100%);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .video-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #05070b;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .video-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      color: var(--muted);
+      text-align: center;
+      background: var(--panel);
+    }
+
+    .video-fallback.visible { display: grid; }
+    .video-fallback b { display: block; margin-bottom: 6px; color: var(--text); }
+
+    .video-footer {
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .reaction-copy h2 { margin: 0 0 3px; font-size: 1.05rem; }
+    .reaction-copy p { margin: 0; color: var(--muted); font-size: 0.8rem; }
+
+    .continue-button {
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 10px;
+      color: #111522;
+      background: white;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .confetti {
+      position: fixed;
+      z-index: 20;
+      top: -18px;
+      width: 8px;
+      height: 13px;
+      pointer-events: none;
+      animation: confettiFall 1.8s linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to { transform: translate3d(var(--drift), 110vh, 0) rotate(760deg); opacity: 0.15; }
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    @media (max-width: 650px) {
+      body { padding: 8px; }
+      .game-shell { padding: 12px; border-radius: 16px; }
+      .content-grid { grid-template-columns: 1fr; }
+      .play-area { min-height: 340px; padding: 16px; }
+      .score-panel { order: -1; }
+      .streak-track { grid-template-columns: repeat(3, 1fr); }
+      .streak-step { min-height: 54px; display: grid; place-items: center; text-align: center; }
+      .streak-step span { display: block; }
+      .rules { display: none; }
+    }
+
+    @media (max-width: 430px) {
+      .subtitle { display: none; }
+      .coin-stage { margin-bottom: 4px; transform: scale(0.9); }
+      .video-footer { align-items: stretch; flex-direction: column; }
+      .continue-button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <header>
+      <div>
+        <p class="eyebrow">Desafio de 3 vitórias</p>
+        <h1>Cara ou Coroa</h1>
+        <p class="subtitle">Acerte três vezes seguidas para desbloquear todos os vídeos.</p>
+      </div>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-label="Desativar som" title="Desativar som">🔊</button>
+    </header>
+
+    <div class="content-grid">
+      <section class="play-area" aria-label="Jogo de cara ou coroa">
+        <div>
+          <div class="coin-stage" aria-hidden="true">
+            <div class="coin" id="coin">
+              <div class="coin-face heads"><span>CARA</span></div>
+              <div class="coin-face tails"><span>COROA</span></div>
+            </div>
+          </div>
+
+          <div class="status" aria-live="polite">
+            <strong id="statusTitle">Escolha um lado</strong>
+            <span id="statusText">A moeda está esperando.</span>
+          </div>
+
+          <p class="choice-label">Seu palpite</p>
+          <div class="choices" role="group" aria-label="Escolha cara ou coroa">
+            <button class="choice" type="button" data-choice="heads">Cara</button>
+            <button class="choice" type="button" data-choice="tails">Coroa</button>
+          </div>
+          <button class="flip-button" id="flipButton" type="button" disabled>Escolha um lado</button>
+        </div>
+      </section>
+
+      <aside class="score-panel">
+        <h2 class="panel-title">Sequência atual</h2>
+
+        <div class="streak-track" aria-label="Progresso da sequência">
+          <div class="streak-step" data-step="1"><b>Vídeo 1</b><span>1 acerto</span></div>
+          <div class="streak-step" data-step="2"><b>Vídeo 2</b><span>2 acertos</span></div>
+          <div class="streak-step" data-step="3"><b>Vídeo 3</b><span>3 acertos</span></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span>Vitórias</span><strong id="winsCount">0</strong></div>
+          <div class="stat"><span>Derrotas</span><strong id="lossesCount">0</strong></div>
+          <div class="stat"><span>Melhor sequência</span><strong id="bestStreak">0</strong></div>
+          <div class="stat"><span>Desafios concluídos</span><strong id="completedCount">0</strong></div>
+        </div>
+
+        <div class="rules">
+          <strong>Como funciona:</strong> um acerto reproduz o Vídeo 1, dois seguidos reproduzem o Vídeo 2 e três seguidos reproduzem o Vídeo 3. Ao perder, a sequência volta para zero.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="video-modal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="reactionTitle">
+    <div class="video-card">
+      <div class="video-wrap">
+        <video id="reactionVideo" playsinline muted preload="metadata"></video>
+        <div class="video-fallback" id="videoFallback">
+          <div><b>Não foi possível carregar o vídeo.</b>O jogo continua funcionando. Substitua a URL no objeto <code>VIDEOS</code> por um arquivo MP4.</div>
+        </div>
+      </div>
+      <div class="video-footer">
+        <div class="reaction-copy">
+          <h2 id="reactionTitle">Reação</h2>
+          <p id="reactionText">Continue jogando.</p>
+        </div>
+        <button class="continue-button" id="continueButton" type="button">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Você pode substituir as URLs por arquivos locais, por exemplo:
+    // win1: "videos/video-1.mp4"
+    const VIDEOS = {
+      win1: "001.webm",
+      win2: "002.webm",
+      win3: "003.webm",
+      lose: "004.webm"
+    };
+
+    const coin = document.getElementById("coin");
+    const flipButton = document.getElementById("flipButton");
+    const choiceButtons = [...document.querySelectorAll(".choice")];
+    const statusTitle = document.getElementById("statusTitle");
+    const statusText = document.getElementById("statusText");
+    const streakSteps = [...document.querySelectorAll(".streak-step")];
+    const winsCount = document.getElementById("winsCount");
+    const lossesCount = document.getElementById("lossesCount");
+    const bestStreak = document.getElementById("bestStreak");
+    const completedCount = document.getElementById("completedCount");
+    const soundToggle = document.getElementById("soundToggle");
+    const videoModal = document.getElementById("videoModal");
+    const reactionVideo = document.getElementById("reactionVideo");
+    const reactionTitle = document.getElementById("reactionTitle");
+    const reactionText = document.getElementById("reactionText");
+    const continueButton = document.getElementById("continueButton");
+    const videoFallback = document.getElementById("videoFallback");
+
+    const SIDE_NAMES = { heads: "Cara", tails: "Coroa" };
+
+    let selectedSide = null;
+    let streak = 0;
+    let wins = 0;
+    let losses = 0;
+    let best = 0;
+    let completed = 0;
+    let isFlipping = false;
+    let soundEnabled = true;
+    let audioContext = null;
+
+    function getAudioContext() {
+      if (!audioContext) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioContext = new AudioContextClass();
+      }
+      if (audioContext.state === "suspended") audioContext.resume();
+      return audioContext;
+    }
+
+    function tone(frequency, duration, type = "sine", volume = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + delay;
+
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.03);
+    }
+
+    function playFlipSound() {
+      for (let i = 0; i < 11; i++) {
+        tone(260 + i * 38, 0.05, "triangle", 0.04, i * 0.07);
+      }
+      tone(105, 0.15, "sine", 0.14, 0.86);
+    }
+
+    function playWinSound(level) {
+      const notes = level === 3 ? [523, 659, 784, 1047] : [523, 659, 784];
+      notes.forEach((note, index) => tone(note, 0.28, "sine", 0.11, index * 0.1));
+    }
+
+    function playLoseSound() {
+      tone(290, 0.26, "sawtooth", 0.07, 0);
+      tone(225, 0.34, "sawtooth", 0.065, 0.17);
+      tone(150, 0.46, "sine", 0.12, 0.38);
+    }
+
+    function updateStreakUI(displayStreak = streak) {
+      streakSteps.forEach(step => {
+        step.classList.toggle("active", Number(step.dataset.step) <= displayStreak);
+      });
+    }
+
+    function updateStats() {
+      winsCount.textContent = wins;
+      lossesCount.textContent = losses;
+      bestStreak.textContent = best;
+      completedCount.textContent = completed;
+    }
+
+    function setChoicesDisabled(disabled) {
+      choiceButtons.forEach(button => button.disabled = disabled);
+      flipButton.disabled = disabled || !selectedSide;
+    }
+
+    function showReaction(type, title, text) {
+      reactionTitle.textContent = title;
+      reactionText.textContent = text;
+      reactionVideo.pause();
+      reactionVideo.removeAttribute("src");
+      reactionVideo.load();
+      reactionVideo.controls = false;
+      videoFallback.classList.remove("visible");
+      reactionVideo.style.display = "block";
+      reactionVideo.src = VIDEOS[type];
+      reactionVideo.currentTime = 0;
+      videoModal.classList.add("visible");
+
+      const playPromise = reactionVideo.play();
+      if (playPromise) {
+        playPromise.catch(() => {
+          reactionVideo.controls = true;
+        });
+      }
+    }
+
+    reactionVideo.addEventListener("error", () => {
+      reactionVideo.style.display = "none";
+      videoFallback.classList.add("visible");
+    });
+
+    reactionVideo.addEventListener("ended", () => continueButton.focus());
+
+    function closeReaction() {
+      reactionVideo.pause();
+      videoModal.classList.remove("visible");
+      setChoicesDisabled(false);
+      flipButton.textContent = "Jogar moeda";
+      flipButton.focus();
+    }
+
+    function launchConfetti(amount = 50) {
+      const colors = ["#f7c75e", "#4fd49a", "#7c6cff", "#ff6b7d", "#ffffff"];
+      for (let i = 0; i < amount; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.setProperty("--drift", Math.random() * 200 - 100 + "px");
+        piece.style.animationDelay = Math.random() * 0.3 + "s";
+        piece.style.animationDuration = 1.3 + Math.random() * 1.2 + "s";
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2800);
+      }
+    }
+
+    choiceButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        if (isFlipping) return;
+        selectedSide = button.dataset.choice;
+        choiceButtons.forEach(item => item.classList.toggle("selected", item === button));
+        flipButton.disabled = false;
+        flipButton.textContent = `Jogar para ${SIDE_NAMES[selectedSide]}`;
+        statusTitle.textContent = `${SIDE_NAMES[selectedSide]} selecionada`;
+        statusText.textContent = "Jogue a moeda e teste sua sorte.";
+        tone(selectedSide === "heads" ? 440 : 360, 0.12, "sine", 0.08);
+      });
+    });
+
+    flipButton.addEventListener("click", () => {
+      if (!selectedSide || isFlipping) return;
+
+      isFlipping = true;
+      setChoicesDisabled(true);
+      flipButton.textContent = "Jogando...";
+      statusTitle.textContent = "A moeda está no ar";
+      statusText.textContent = "Será que você acertou?";
+      coin.classList.remove("flipping", "show-tails");
+      void coin.offsetWidth;
+      coin.classList.add("flipping");
+      playFlipSound();
+
+      const result = Math.random() < 0.5 ? "heads" : "tails";
+
+      setTimeout(() => {
+        coin.classList.remove("flipping");
+        coin.classList.toggle("show-tails", result === "tails");
+
+        const correct = result === selectedSide;
+        const resultName = SIDE_NAMES[result];
+
+        if (correct) {
+          streak += 1;
+          wins += 1;
+          best = Math.max(best, streak);
+          updateStreakUI(streak);
+          updateStats();
+          statusTitle.textContent = `${resultName} — Você venceu!`;
+
+          if (streak === 1) {
+            statusText.textContent = "Primeiro acerto. Continue a sequência.";
+            playWinSound(1);
+            launchConfetti(24);
+            showReaction("win1", "Vídeo 1", "Você acertou uma vez. Agora tente desbloquear o Vídeo 2.");
+          } else if (streak === 2) {
+            statusText.textContent = "Dois acertos seguidos. Falta apenas um!";
+            playWinSound(2);
+            launchConfetti(38);
+            showReaction("win2", "Vídeo 2", "Dois acertos seguidos. Acerte mais uma vez para ver o Vídeo 3.");
+          } else {
+            statusText.textContent = "Três acertos seguidos. Desafio concluído!";
+            completed += 1;
+            updateStats();
+            playWinSound(3);
+            launchConfetti(90);
+            showReaction("win3", "Vídeo 3", "Você completou o desafio com três acertos seguidos!");
+            streak = 0;
+          }
+        } else {
+          losses += 1;
+          streak = 0;
+          updateStreakUI(0);
+          updateStats();
+          statusTitle.textContent = `${resultName} — Você perdeu`;
+          statusText.textContent = "Sua sequência voltou para zero.";
+          playLoseSound();
+          showReaction("lose", "Você perdeu", "Ela ficou triste. Tente começar uma nova sequência.");
+        }
+
+        isFlipping = false;
+      }, 1250);
+    });
+
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
+      soundToggle.setAttribute("aria-label", soundEnabled ? "Desativar som" : "Ativar som");
+      soundToggle.title = soundEnabled ? "Desativar som" : "Ativar som";
+      if (soundEnabled) tone(520, 0.12, "sine", 0.08);
+    });
+
+    continueButton.addEventListener("click", closeReaction);
+    videoModal.addEventListener("click", event => {
+      if (event.target === videoModal) closeReaction();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && videoModal.classList.contains("visible")) closeReaction();
+    });
+
+    updateStreakUI();
+    updateStats();
+  </script>
+</body>
+</html>
